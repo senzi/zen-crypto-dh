@@ -1,5 +1,105 @@
-# Vue 3 + Vite
+# Diffie-Hellman 密钥交换实验室
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+通过交互式操作，理解 DH 算法中"公开交换"与"私密计算"的分离逻辑。
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## 功能特性
+
+- **预设安全参数**：支持 RFC 3526 标准组（2048/3072/4096位）和演示用参数
+- **实时计算**：输入私钥后即时显示公钥计算过程和结果
+- **一键复制**：自动生成 `p=xxx, g=xxx, A=xxx` 格式消息，便于发送给对方
+- **智能粘贴**：粘贴对方消息后自动解析参数，智能匹配预设值
+- **共享密钥协商**：双方输入后自动计算并显示共享密钥
+- **可视化分离**：计算控制台（私密）与公开看板（不安全信道）的视觉区分
+
+## 技术栈
+
+- Vue 3 + Composition API
+- Vite
+- TypeScript
+- BigInt（原生大数运算，无精度丢失）
+
+## 使用方法
+
+### 本地开发
+
+```bash
+# 安装依赖
+npm install
+
+# 启动开发服务器
+npm run dev
+
+# 构建生产版本
+npm run build
+```
+
+### 使用流程
+
+1. **选择公共参数**
+   - 从下拉菜单选择预设质数（推荐 RFC 3526 标准组）
+   - 或勾选"使用自定义p"输入任意质数
+   - 原根 g 默认为 5，可根据需要修改
+
+2. **生成公钥**
+   - 在"计算控制台"输入私钥 s（仅数字）
+   - 系统自动计算并显示公钥 A = g^s mod p
+   - 点击"复制完整消息"获取包含 p, g, A 的消息
+
+3. **发送给对方**
+   - 将复制的消息通过任意通讯工具发送给对方
+   - 消息格式：`p=xxx, g=xxx, A=xxx`
+
+4. **接收对方消息**
+   - 在"公开看板"的输入框粘贴对方的完整消息
+   - 系统自动解析 p, g, B
+   - 如 p 匹配预设值，自动选择对应选项
+
+5. **获取共享密钥**
+   - 确保私钥已输入
+   - 底部自动显示共享密钥 K = B^s mod p
+
+## 数学原理
+
+Diffie-Hellman 密钥交换基于离散对数难题：
+
+- **公开参数**：p（质数），g（原根）
+- **用户 A**：私钥 a，公钥 A = g^a mod p
+- **用户 B**：私钥 b，公钥 B = g^b mod p
+- **共享密钥**：K = B^a ≡ A^b mod p
+
+即使攻击者截获 p, g, A, B，也无法在合理时间内计算出 K。
+
+## 文件结构
+
+```
+src/
+├── components/
+│   └── DhLab.vue          # 主组件（所有交互逻辑）
+├── logic/
+│   └── crypto.ts          # 数学运算逻辑
+│       ├── powerMod       # 快速幂取模
+│       ├── computePublicKey   # 计算公钥
+│       └── computeSharedSecret # 计算共享密钥
+├── App.vue
+└── main.js
+```
+
+## 部署
+
+构建后的静态文件位于 `dist/` 目录，可部署到任何静态托管服务：
+
+```bash
+npm run build
+```
+
+## 浏览器兼容性
+
+- Chrome/Edge 67+
+- Firefox 68+
+- Safari 14+
+
+需要支持 BigInt 的浏览器。
+
+## 许可证
+
+MIT
